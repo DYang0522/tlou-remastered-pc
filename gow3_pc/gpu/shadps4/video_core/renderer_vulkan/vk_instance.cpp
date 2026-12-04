@@ -772,12 +772,12 @@ bool Instance::CreateDevice() {
                     sparse_queue_family_index, queue_family_index);
     }
 
-    // Optional second-family copy queue. AMD/RADV has not been measured with this path;
-    // keep it opt-in there. Set GOW3_COPY_FAMILY=1 to try it when the graphics family has
-    // only one queue and another transfer/compute family is available.
+    // Use a separate transfer/compute family for urgent GPU copies when one is available.
+    // This is enabled by default; GOW3_COPY_FAMILY=0 restores the graphics-family-only path.
+    // If the device exposes no suitable second family, the existing queue path is unchanged.
     copy_queue_family_index = queue_family_index;
     const char* copy_family_env = std::getenv("GOW3_COPY_FAMILY");
-    const bool copy_family_wanted = copy_family_env && copy_family_env[0] == '1';
+    const bool copy_family_wanted = !(copy_family_env && copy_family_env[0] == '0');
     if (queue_count < 2 && copy_family_wanted) {
         std::optional<u32> copy_family;
         for (u32 i = 0; i < family_properties.size(); ++i) {
