@@ -149,6 +149,17 @@ CHEATS = {
 # spinning (pause at 0xC87D65). The flag is treated as on in the worker loop, its re-check before
 # waiting and the submit path, as in the Uncharted ports of the same engine.
 JOB_SLEEP = [(0xC87D63, "7304", "EB04"), (0xC87D96, "741B", "9090"), (0xC873E1, "742D", "9090")]
+# The worker's condition-variable wait is 10 ms in the game. A shorter timeout limits
+# the delay when a counter-resumed job does not signal the condition variable.
+# TLOU_JOB_SLEEP_MS=10 restores the game's original wait; 1 ms is the default.
+def job_sleep_wait_patch():
+    try:
+        ms = int(os.environ.get("TLOU_JOB_SLEEP_MS", "1"))
+    except ValueError:
+        ms = 1
+    if not 1 <= ms <= 127 or ms == 10:
+        return []
+    return [(0xC87D9F, "BA0A000000", "BA" + ms.to_bytes(4, "little").hex().upper())]
 # CUSA00552's all-languages mask is retained as an explicit opt-in only. It is a
 # region-specific product-config patch and is not assumed to match CUSA00559.
 ALL_LANGUAGES = [(0x1518720, "03000300", "FFFF1F00")]
@@ -696,7 +707,7 @@ def main():
     # TLOU_FIXES=none leaves out the fixes.
     patches = dict(FIXES) if os.environ.get("TLOU_FIXES") != "none" else {}
     if os.environ.get("TLOU_JOB_SLEEP") != "0":
-        patches["job-sleep"] = JOB_SLEEP
+        patches["job-sleep"] = JOB_SLEEP + job_sleep_wait_patch()
     if os.environ.get("TLOU_PRO_SHADOWS") != "0":
         patches["pro-shadows"] = PRO_SHADOWS
     if os.environ.get("TLOU_AMBIENT_SHADOWS") != "quarter":
