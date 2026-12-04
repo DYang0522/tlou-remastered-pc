@@ -164,6 +164,7 @@ STARTUP = [
         ("Aquecer só os 1.000 shaders mais recentes (menos RAM)", "GOW3_WARMUP_LIMIT", "1000", "0", True),
         ("Duas threads no aquecimento de shaders (NVIDIA)", "GOW3_WARMUP_THREADS", "2", "0", True),
         ("Fila de cópia GPU em família separada", "GOW3_COPY_FAMILY", "1", "0", True),
+        ("Workers de jobs ociosos esperam 1 ms (não 10)", "TLOU_JOB_SLEEP_MS", "1", "10", True),
     ]),
 ]
 
@@ -908,6 +909,15 @@ DEBUG_TEXT = {
         'Osobna rodzina kolejek kopiowania GPU (jeśli dostępna)',
         'Отдельное семейство очередей копирования GPU (если доступно)',
         'GPUコピー用の独立キューファミリー (利用可能な場合)'),
+    'Workers de jobs ociosos esperam 1 ms (não 10)': (
+        'Idle job workers wait 1 ms (not 10)',
+        'Los workers de trabajos inactivos esperan 1 ms (no 10)',
+        'Les workers de tâches inactifs attendent 1 ms (pas 10)',
+        'Untätige Job-Worker warten 1 ms (nicht 10)',
+        'I worker dei job inattivi attendono 1 ms (non 10)',
+        'Bezczynne wątki zadań czekają 1 ms (nie 10)',
+        'Простаивающие обработчики задач ждут 1 мс (не 10)',
+        '待機中のジョブワーカーは1 ms待機 (10 msではなく)'),
 }
 
 # Controls window: the keyboard and mouse maps the game reads from tlou.ini (key_map, mouse_map:
