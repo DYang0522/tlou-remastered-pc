@@ -592,6 +592,9 @@ def main():
     env.setdefault("GOW3_DIRECT_MEMORY_ACCESS", "1")
     env.setdefault("GOW3_PIPELINE_CACHE", "1")
     env.setdefault("GOW3_PIPELINE_BINARIES", "1")
+    # Use a separate Vulkan transfer/compute queue family for urgent copies when available.
+    # The launcher exposes this in Debug > At start; =0 keeps the original queue path.
+    env.setdefault("GOW3_COPY_FAMILY", "1")
     # Frame rate (Sarah's bedroom, GTX 1050 Ti Mobile: 20.6 FPS with none of these, 47 with all
     # and the priority below; 48-53 walking upstairs): multithreaded rendering (draw and Vulkan
     # recording threads), 28 FPS on its own with the DMA windows; the DMA shaders' guest

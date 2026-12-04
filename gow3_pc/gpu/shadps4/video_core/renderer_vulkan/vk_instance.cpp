@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <mutex>
+#include <optional>
 #include <vector>
 #include <cstdlib>
 #include <boost/container/static_vector.hpp>
@@ -771,6 +772,42 @@ bool Instance::CreateDevice() {
                     sparse_queue_family_index, queue_family_index);
     }
 
+    // Use a separate transfer/compute family for urgent GPU copies when one is available.
+    // This is enabled by default; GOW3_COPY_FAMILY=0 restores the graphics-family-only path.
+    // If the device exposes no suitable second family, the existing queue path is unchanged.
+    copy_queue_family_index = queue_family_index;
+    const char* copy_family_env = std::getenv("GOW3_COPY_FAMILY");
+    const bool copy_family_wanted = !(copy_family_env && copy_family_env[0] == '0');
+    if (queue_count < 2 && copy_family_wanted) {
+        std::optional<u32> copy_family;
+        for (u32 i = 0; i < family_properties.size(); ++i) {
+            const auto flags = family_properties[i].queueFlags;
+            if (i == queue_family_index || i == sparse_queue_family_index ||
+                !family_properties[i].queueCount ||
+                !(flags & (vk::QueueFlagBits::eTransfer | vk::QueueFlagBits::eCompute))) {
+                continue;
+            }
+            const bool transfer_only =
+                !(flags & (vk::QueueFlagBits::eGraphics | vk::QueueFlagBits::eCompute));
+            if (!copy_family ||
+                (transfer_only && (family_properties[*copy_family].queueFlags &
+                                   vk::QueueFlagBits::eCompute))) {
+                copy_family = i;
+            }
+        }
+        if (copy_family) {
+            copy_queue_family_index = *copy_family;
+            buffer_queue_families = {queue_family_index, *copy_family};
+            queue_infos.push_back(vk::DeviceQueueCreateInfo{
+                .queueFamilyIndex = *copy_family,
+                .queueCount = 1,
+                .pQueuePriorities = queue_priorities.data(),
+            });
+            std::printf("GPU: optional copy queue on family %u (graphics family %u)\\n",
+                        *copy_family, queue_family_index);
+        }
+    }
+
     const auto vk11_features = feature_chain.get<vk::PhysicalDeviceVulkan11Features>();
     vk12_features = feature_chain.get<vk::PhysicalDeviceVulkan12Features>();
     vk13_features = feature_chain.get<vk::PhysicalDeviceVulkan13Features>();
@@ -1051,6 +1088,8 @@ bool Instance::CreateDevice() {
     present_queue = device->getQueue(queue_family_index, queue_count > 2 ? 2 : 0);
     if (queue_count > 1) {
         copy_queue = device->getQueue(queue_family_index, 1);
+    } else if (copy_queue_family_index != queue_family_index) {
+        copy_queue = device->getQueue(copy_queue_family_index, 0);
     }
     std::printf("GPU: presents on %s\n",
                 queue_count > 2 ? "their own queue (GOW3_PRESENT_QUEUE=0: the graphics queue)"
