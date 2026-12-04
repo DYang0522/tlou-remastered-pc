@@ -163,6 +163,7 @@ STARTUP = [
         ("Ritmo de quadros estável após engasgos", "GOW3_FLIP_REBASE", "1", "0", True),
         ("Aquecer só os 1.000 shaders mais recentes (menos RAM)", "GOW3_WARMUP_LIMIT", "1000", "0", True),
         ("Duas threads no aquecimento de shaders (NVIDIA)", "GOW3_WARMUP_THREADS", "2", "0", True),
+        ("Fila de cópia GPU em família separada", "GOW3_COPY_FAMILY", "1", "0", True),
     ]),
 ]
 
@@ -898,6 +899,15 @@ DEBUG_TEXT = {
         'Dwa wątki do wstępnego ładowania shaderów (NVIDIA)',
         'Два потока для прогрева шейдеров (NVIDIA)',
         'シェーダー事前読み込みに2スレッド (NVIDIA)'),
+    'Fila de cópia GPU em família separada': (
+        'Separate GPU copy queue family (when available)',
+        'Familia de cola de copia GPU separada (si está disponible)',
+        'Famille de files de copie GPU séparée (si disponible)',
+        'Separate GPU-Kopier-Queue-Familie (falls verfügbar)',
+        'Famiglia di code di copia GPU separata (se disponibile)',
+        'Osobna rodzina kolejek kopiowania GPU (jeśli dostępna)',
+        'Отдельное семейство очередей копирования GPU (если доступно)',
+        'GPUコピー用の独立キューファミリー (利用可能な場合)'),
 }
 
 # Controls window: the keyboard and mouse maps the game reads from tlou.ini (key_map, mouse_map:
